@@ -1,0 +1,13 @@
+﻿package com.ccms.demo.model;
+
+public enum HearingType {
+    ARRAIGNMENT,
+    BAIL_HEARING,
+    PRE_TRIAL_CONFERENCE,
+    MOTION_HEARING,
+    STATUS_CONFERENCE,
+    SETTLEMENT_CONFERENCE,
+    TRIAL,
+    SENTENCING,
+    ORAL_ARGUMENT
+}

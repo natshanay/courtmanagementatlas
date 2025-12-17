@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ccms-postgres  # Adjust if needed
+    environment:
+      POSTGRES_DB: ${DB_NAME:-courtcms}
+      POSTGRES_USER: ${DB_USERNAME:-ccms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d  # Optional: For initial SQL scripts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-ccms_user} -d ${DB_NAME:-courtcms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ccms-network
+
+  app:
+    build: .  # Builds from your Dockerfile
+    container_name: ccms-app  # Adjust if needed
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres  # Internal Docker service name
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-courtcms}
+      DB_USERNAME: ${DB_USERNAME:-ccms_user}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_FLYWAY_ENABLED: true
+      JWT_SECRET: ${JWT_SECRET}  # If your app uses JWT
+      FILE_UPLOAD_DIR: /app/uploads  # If handling files
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/uploads  # Persist uploaded files
+    networks:
+      - ccms-network
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    driver: local
+  uploads:
+    driver: local
+
+networks:
+  ccms-network:
+    driver: bridge

@@ -1,0 +1,11 @@
+﻿-- V2__create_users_table.sql
+CREATE TYPE user_role AS ENUM ('COURT_ADMINISTRATOR','JUDGE','ATTORNEY','CLERK_OF_COURT','MAGISTRATE_JUDGE','COURT_REPORTER','PRO_SE_LITIGANT','PUBLIC');
+
+CREATE TABLE users (
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role user_role NOT NULL,
+    court_id BIGINT REFERENCES courts(id),
+    active BOOLEAN DEFAULT true
+);
